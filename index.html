@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 健康教练 · 可教练健康年龄 CHA 交互式解读</title>
+<meta name="description" content="Google Research: Personalized coaching via coachable health age and counterfactual wearable trajectories. 可教练健康年龄 × 反事实可穿戴轨迹 × SensorWM 世界模型 × LLM 教练。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 背景装饰 -->
+<div class="bg-grid"></div>
+<div class="bg-glow glow-1"></div>
+<div class="bg-glow glow-2"></div>
+
+<!-- 顶部导航 -->
+<header class="topbar">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2.5-7 5 14 2.5-7h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">CHA<span class="accent">·Coach</span></span>
+      <span class="brand-sub">Google Research 论文解读</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#problem">问题</a>
+      <a href="#framework">框架</a>
+      <a href="#calculator">计算器</a>
+      <a href="#worldmodel">世界模型</a>
+      <a href="#simulation">反事实模拟</a>
+      <a href="#results">结果</a>
+    </nav>
+    <a href="#end" class="nav-cta">技术速览 ↓</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-inner">
+    <div class="hero-left">
+      <div class="eyebrow"><span class="dot"></span> arXiv:2611.08568v1 · q-bio.QM · 2026.11.05 · 预印本</div>
+      <h1>AI 健康教练<br>从<span class="accent">回顾数据</span>到<span class="accent">推演未来</span></h1>
+      <p class="hero-lead">把可穿戴数据变成<span class="hl">可执行、可量化预期收益</span>的 12 周行为处方。每条建议都对应一个可计算的收益——比如「12 周后健康年龄预计下降 2.3 岁」。</p>
+      <div class="hero-tags">
+        <span>#可穿戴设备</span><span>#健康年龄</span><span>#世界模型</span><span>#反事实推理</span><span>#LLM教练</span>
+      </div>
+      <div class="hero-btns">
+        <a href="#calculator" class="btn btn-primary">试试健康年龄计算器 →</a>
+        <a href="#framework" class="btn btn-ghost">了解原理</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-card">
+        <div class="hero-card-head"><span class="hd-dot red"></span><span class="hd-dot yellow"></span><span class="hd-dot green"></span><span class="hd-title">coachable_health_age.py</span></div>
+        <div class="hero-code">
+<pre><span class="c-dim"># 可教练健康年龄</span>
+<span class="c-kw">def</span> <span class="c-fn">health_age</span>(age, signals):
+    Δage = (<span class="c-num">1</span>/G) * <span class="c-fn">sum</span>(
+        w[i] * <span class="c-fn">log</span>(HR[i])
+        <span class="c-kw">for</span> i <span class="c-kw">in</span> signals
+    )
+    <span class="c-kw">return</span> age + Δage  <span class="c-dim"># Δage&gt;0 偏老</span>
+
+<span class="c-dim"># 反事实:如果这样做会怎样</span>
+trajectory = SensorWM<span class="c-num">.</span>rollout(
+    history = wearable_12w,
+    action  = {<span class="c-str">'steps'</span>: <span class="c-num">9000</span>,
+               <span class="c-str">'sleep'</span>: <span class="c-num">7.5</span>}
+)
+score = ΔCHA / (<span class="c-num">1</span> + effort)  <span class="c-dim"># 收益 vs 努力</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap stat-row">
+    <div class="stat reveal">
+      <div class="stat-num"><span data-count="0.664">0</span><small>R²</small></div>
+      <div class="stat-label">SensorWM 多周预测精度<br><span>TimesFM 仅 0.513</span></div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span data-count="71.4">0</span><small>%</small></div>
+      <div class="stat-label">教练更偏好反事实计划<br><span>盲评 175/245 配对</span></div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span data-count="99.2">0</span><small>%</small></div>
+      <div class="stat-label">医生判定运动强度安全<br><span>对照组 97.6%</span></div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num"><span data-count="228">0</span><small>万人·周</small></div>
+      <div class="stat-label">预训练数据规模<br><span>96,957 人 / 228 万人周</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 30秒读懂 -->
+<section class="section" id="problem">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">01 / 概览</div>
+      <h2>30 秒读懂</h2>
+      <p class="sec-desc">一句话原理：用一个对行为敏感的「健康年龄」当目标，用一个以行为为输入的世界模型推演未来，再让语言模型把「最可达的那一条」讲成人话。</p>
+    </div>
+    <div class="brief-grid">
+      <div class="brief-card reveal"><span class="brief-no">01</span><p>多数 AI 健康教练只会<b>回顾</b>可穿戴数据，再凭通用经验给建议，说不清「改什么、改多少、会怎样」。</p></div>
+      <div class="brief-card reveal"><span class="brief-no">02</span><p>Google Research 的方案：<b class="accent-t">CHA</b> 作目标 + <b class="accent-t">SensorWM</b> 推演 12 周轨迹 + <b class="accent-t">LLM 教练</b>写计划。</p></div>
+      <div class="brief-card reveal"><span class="brief-no">03</span><p>关键设计：按<b>每个人自己的行为波动</b>算「努力成本」，在预期收益和做得到之间取平衡；只建议步数、睡眠、心肺运动。</p></div>
+      <div class="brief-card reveal"><span class="brief-no">04</span><p>作者说明：这只是<b>离线评估</b>，训练数据是观察性的，是否真能改善行为与结局，还需前瞻性随机试验。</p></div>
+    </div>
+
+    <div class="problem-split reveal">
+      <div class="pbox pbox-old">
+        <div class="pbox-tag">现有做法的三个短板</div>
+        <ul>
+          <li><b>年龄时钟「练错了目标」</b>：依赖与年龄强相关、但无法被行为改变的特征</li>
+          <li><b>黑箱，说不清「怎么改」</b>：只能说哪些输入影响结果，不能说改变行为后结果怎么变</li>
+          <li><b>AI 教练只看过去</b>：建议依赖群体经验，缺少对个人「剂量–反应」的量化估计</li>
+        </ul>
+      </div>
+      <div class="pbox pbox-new">
+        <div class="pbox-tag">作者的思路</div>
+        <div class="chain">
+          <div>造一个<b>可教练</b>的指标<br><small>CHA</small></div>
+          <span class="arrow">→</span>
+          <div>造一个能回答「如果…会怎样」的<b>世界模型</b><br><small>SensorWM</small></div>
+          <span class="arrow">→</span>
+          <div>让 <b>LLM 教练</b><br>站在两者肩上说话</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 整体框架 -->
+<section class="section" id="framework">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">02 / 框架</div>
+      <h2>四层架构：从生理信号到 12 周处方</h2>
+      <p class="sec-desc">指标层 → 模拟层 → 决策层 → 表达层，逐层把原始数据变成人话。</p>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-card reveal" style="--c:#00D4FF">
+        <div class="flow-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="flow-step">LAYER 01 · 指标层</div>
+        <h3>可教练健康年龄 CHA</h3>
+        <p>静息心率、步数、睡眠、AZM 经流行病学 HR 映射，在对数风险空间累加，换算成「年龄差」。</p>
+        <div class="flow-formula">ΔAge = (1/G)·Σ wᵢ·log(HRᵢ)</div>
+      </div>
+      <div class="flow-card reveal" style="--c:#A78BFA">
+        <div class="flow-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="flow-step">LAYER 02 · 模拟层</div>
+        <h3>SensorWM 世界模型</h3>
+        <p>MLP 编码器 → 行动条件转移算子 → 解码器。JEPA + SIGReg 训练，228 万人周预训练。</p>
+        <div class="flow-formula">zₜ₊₁ = zₜ + Fₜ·Δzₜ</div>
+      </div>
+      <div class="flow-card reveal" style="--c:#34D399">
+        <div class="flow-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="flow-step">LAYER 03 · 决策层</div>
+        <h3>可行性约束优化</h3>
+        <p>score = ΔCHA / (1+E)，E 按个人历史波动标准化行为偏离。只优化步数、睡眠、心肺运动。</p>
+        <div class="flow-formula">score = ΔCHA / (1 + E)</div>
+      </div>
+      <div class="flow-card reveal" style="--c:#FBBF24">
+        <div class="flow-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 8h10M7 12h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="flow-step">LAYER 04 · 表达层</div>
+        <h3>LLM 教练合成计划</h3>
+        <p>拿到基线 CHA、状态不变预测与最多三条反事实路径，写出 12 周个性化生活方式处方。</p>
+        <div class="flow-formula">12-week plan → 人话</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHA 计算器 -->
+<section class="section" id="calculator">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">03 / 交互计算器</div>
+      <h2>算一算你的「可教练健康年龄」</h2>
+      <p class="sec-desc">拖动滑块改变四项核心信号，实时看健康年龄如何移动。权重 w = R⁻¹·1 用于校正指标间的重复计算。</p>
+    </div>
+    <div class="calc-card reveal">
+      <div class="calc-inputs">
+        <div class="calc-col-title">输入你的日常信号</div>
+        <div class="slider-row">
+          <div class="slider-meta"><label>实际年龄</label><span class="val" id="v-age">29 <small>岁</small></span></div>
+          <input type="range" id="s-age" min="18" max="80" value="29" step="1">
+          <div class="slider-scale"><span>18</span><span>80</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-meta"><label>静息心率 <em>RHR</em></label><span class="val" id="v-rhr">72 <small>bpm</small></span></div>
+          <input type="range" id="s-rhr" min="45" max="110" value="72" step="1">
+          <div class="slider-scale"><span>45 · 参考≤60</span><span>110</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-meta"><label>日均步数</label><span class="val" id="v-steps">6,500 <small>步</small></span></div>
+          <input type="range" id="s-steps" min="1000" max="20000" value="6500" step="100">
+          <div class="slider-scale"><span>1,000</span><span>20,000</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-meta"><label>睡眠时长</label><span class="val" id="v-sleep">6.5 <small>小时</small></span></div>
+          <input type="range" id="s-sleep" min="3" max="11" value="6.5" step="0.1">
+          <div class="slider-scale"><span>3 · U型最优≈7-8</span><span>11</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-meta"><label>每周活跃区间 <em>AZM</em></label><span class="val" id="v-azm">35 <small>分钟</small></span></div>
+          <input type="range" id="s-azm" min="0" max="300" value="35" step="5">
+          <div class="slider-scale"><span>0</span><span>300</span></div>
+        </div>
+        <button class="btn-reset" id="reset-calc">↺ 恢复示例值</button>
+      </div>
+      <div class="calc-output">
+        <div class="calc-col-title">计算结果</div>
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 240 140">
+            <path d="M 30 120 A 90 90 0 0 1 210 120" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14" stroke-linecap="round"/>
+            <path id="gauge-fill" d="M 30 120 A 90 90 0 0 1 210 120" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round"/>
+            <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34D399"/><stop offset="0.5" stop-color="#00D4FF"/><stop offset="1" stop-color="#F87171"/></linearGradient></defs>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-age" id="out-age">34.0</div>
+            <div class="gauge-unit">健康年龄</div>
+          </div>
+        </div>
+        <div class="delta-box">
+          <div class="delta-item"><span>ΔAge</span><b id="out-delta">+5.0 岁</b></div>
+          <div class="delta-item"><span>相对实际年龄</span><b id="out-status" class="status-older">偏老</b></div>
+        </div>
+        <div class="contrib">
+          <div class="contrib-title">各指标对数风险贡献 wᵢ·log(HRᵢ)</div>
+          <div id="contrib-bars"></div>
+        </div>
+        <p class="calc-note">⚠️ 本计算器为<b>科普演示</b>，HR 映射与权重为依据论文原理的简化模拟，非医疗诊断建议。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SensorWM -->
+<section class="section" id="worldmodel">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">04 / 世界模型</div>
+      <h2>SensorWM：以行为为输入的可穿戴世界模型</h2>
+      <p class="sec-desc">它不预测「下周长什么样」，而是预测「现在的变化趋势，在这周的行为影响下，会被放大、减弱还是转向」。</p>
+    </div>
+    <div class="wm-top reveal">
+      <div class="wm-blocks">
+        <div class="wm-block"><div class="wm-bt">编码器</div><p>压成 128 维潜变量 z</p></div>
+        <span class="wm-op">→</span>
+        <div class="wm-block hi"><div class="wm-bt">转移模型</div><p>状态+行为 → 128×128 线性算子 Fₜ</p></div>
+        <span class="wm-op">→</span>
+        <div class="wm-block"><div class="wm-bt">解码器</div><p>还原为可读生理指标</p></div>
+      </div>
+      <div class="wm-formula-box">
+        <div>Δzₜ = zₜ − zₜ₋₁ <span>最近一周朝哪走</span></div>
+        <div>Fₜ = g(zₜ, aₜ) <span>行为调制的算子</span></div>
+        <div class="hl-line">zₜ₊₁ = zₜ + Fₜ·Δzₜ <span>新状态</span></div>
+      </div>
+    </div>
+    <div class="wm-bottom">
+      <div class="chart-card reveal">
+        <div class="chart-title">多周预测精度对比 <small>20 项可穿戴特征平均 R²</small></div>
+        <div id="r2-chart" class="barchart"></div>
+      </div>
+      <div class="chart-card reveal">
+        <div class="chart-title">生成轨迹保留临床信息 <small>下游分类 AUROC</small></div>
+        <div id="auroc-chart" class="barchart"></div>
+      </div>
+    </div>
+    <div class="feature-strip reveal">
+      <div><span class="fs-num">96,957</span><span class="fs-label">预训练参与者</span></div>
+      <div><span class="fs-num">228 万</span><span class="fs-label">人周数据</span></div>
+      <div><span class="fs-num">182,797</span><span class="fs-label">完整 12 周窗口</span></div>
+      <div><span class="fs-num">0.877</span><span class="fs-label">静息心率 R²</span></div>
+      <div><span class="fs-num">0.884</span><span class="fs-label">呼吸频率 R²</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 反事实模拟 -->
+<section class="section" id="simulation">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">05 / 反事实模拟</div>
+      <h2>如果这样做，12 周后会怎样？</h2>
+      <p class="sec-desc">从相同生理起点出发，替换行为序列各推演 12 周。优化器在「预期收益」与「个人努力成本」之间取平衡——这正是图 4d 的核心。</p>
+    </div>
+    <div class="profile-switch reveal">
+      <span class="ps-label">选择用户画像</span>
+      <div class="seg" id="profile-seg">
+        <button class="seg-btn active" data-profile="high">依从性高 · 稳定型</button>
+        <button class="seg-btn" data-profile="low">依从性低 · 波动型</button>
+      </div>
+      <span class="ps-hint" id="profile-hint">行为波动小的人，同样的改变「努力成本」更高</span>
+    </div>
+    <div class="sim-grid">
+      <div class="sim-options reveal" id="sim-options">
+        <!-- JS 注入方案卡片 -->
+      </div>
+      <div class="sim-chart-card reveal">
+        <div class="chart-title">12 周健康年龄轨迹 <small id="sim-subtitle">状态不变基线 vs 反事实方案</small></div>
+        <div id="traj-chart" class="trajchart"></div>
+        <div class="traj-legend">
+          <span><i class="lg-line dashed"></i>状态不变基线 (CHA_sq)</span>
+          <span><i class="lg-line solid"></i>反事实方案</span>
+        </div>
+        <div class="sim-metrics" id="sim-metrics"></div>
+      </div>
+    </div>
+    <div class="firewall reveal">
+      <div class="fw-card">
+        <div class="fw-tag good">✓ 动作–结果防火墙</div>
+        <p>只有<b>步数、睡眠、心肺运动</b>可作为建议目标；静息心率、AZM、CHA 只能是预测结果。教练不会说「请降低你的静息心率」这类无法执行的话。</p>
+      </div>
+      <div class="fw-card">
+        <div class="fw-tag good">✓ 安全与可行性筛选</div>
+        <p>候选方案在送给 LLM 前，先经过个人行为范围与安全限制筛选。得分要求 ΔCHA &gt; 0.1 岁，睡眠目标 ≤ 9 小时。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 结果 -->
+<section class="section" id="results">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">06 / 结果</div>
+      <h2>专家盲评：反事实计划赢在哪？</h2>
+      <p class="sec-desc">50 个案例、5 位认证生活方式教练 + 5 位临床医生独立盲评，每条赛道 245 组配对。</p>
+    </div>
+    <div class="verdict reveal">
+      <div class="verdict-big">
+        <div class="vb-num"><span data-count="71.4">0</span>%</div>
+        <div class="vb-label">教练在配对中更喜欢<b>反事实计划</b></div>
+        <div class="vb-sub">95% CI 65.5–76.7% · P = 1.49×10⁻¹¹</div>
+      </div>
+      <div class="verdict-bar">
+        <div class="vb-seg cf" style="width:71.4%">反事实 71.4%</div>
+        <div class="vb-seg gen" style="width:28.6%">通用 28.6%</div>
+      </div>
+      <div class="verdict-side">
+        <div><b>71.0%</b><span>长期依从可能性最高</span></div>
+        <div><b>99.2%</b><span>医生判定强度安全</span></div>
+        <div><b>5/5</b><span>教练偏好方向一致</span></div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="chart-card reveal">
+        <div class="chart-title">教练评分维度：反事实 vs 通用 <small>认可率 %</small></div>
+        <div id="coach-chart" class="grouped-chart"></div>
+      </div>
+      <div class="chart-card reveal">
+        <div class="chart-title">临床医生评价 <small>认可率 %</small></div>
+        <div id="clinic-chart" class="grouped-chart"></div>
+      </div>
+    </div>
+    <div class="profile-win reveal">
+      <div class="pw-title">五种行为画像中，偏好全部成立</div>
+      <div class="pw-bars" id="pw-bars"></div>
+    </div>
+    <div class="failure-note reveal">
+      <b>失败模式</b>：① 恢复瓶颈画像——在已饱和的活动维度仍建议加步数；② 高风险画像——部分「12 周降 4–5 岁」的预测被医生认为过于乐观。
+    </div>
+  </div>
+</section>
+
+<!-- 局限与转化 -->
+<section class="section" id="limits">
+  <div class="wrap">
+    <div class="two-col">
+      <div class="col-card reveal">
+        <div class="col-head warn">⚠ 作者标注的局限</div>
+        <ul class="lim-list">
+          <li><b>观察性数据</b>：反事实反映条件关联，不等于因果效应；饮食、用药、压力等时变因素可能混杂</li>
+          <li><b>人群偏倚</b>：可穿戴设备持有者有社会经济与健康意识选择偏倚；腕式传感器看不到营养、抗阻负荷、现实障碍</li>
+          <li><b>步数不设上限</b>：睡眠限制 ≤9h，但步数无饱和上限，导致恢复瓶颈画像重复加步数</li>
+          <li><b>仅离线评估</b>：是否真能改善依从性、持续降 CHA、改善长期结局，需前瞻性 RCT</li>
+          <li><b>没有金标准</b>：真实生物学年龄是潜变量，CHA 只能用一致性、预测力、敏感性间接评估</li>
+        </ul>
+      </div>
+      <div class="col-card reveal">
+        <div class="col-head good">✦ 转化意义</div>
+        <p class="trans-lead">CHA 与 SensorWM 只依赖消费级可穿戴设备的被动信号，可以作为就诊间隔期的「数字陪伴」。</p>
+        <div class="trans-points">
+          <div><span>01</span>及早发现亚临床的心血管代谢漂移</div>
+          <div><span>02</span>给出<b>临床医生可审核</b>的 12 周个体化生活方式处方</div>
+          <div><span>03</span>在基层医疗与生活方式医学里，「年龄当量 + What-if 轨迹」促进共同决策</div>
+          <div><span>04</span>取代通用、一刀切的生活方式宣教单</div>
+        </div>
+        <div class="trans-quote">"用一个对行为敏感的健康年龄当目标，用行为输入的世界模型推演未来，再让语言模型把最可达的那一条讲成人话。"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 技术速览 / 结尾 -->
+<section class="section end-section" id="end">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">07 / 一卡通</div>
+      <h2>技术速览</h2>
+    </div>
+    <div class="cheat-grid">
+      <div class="cheat-card reveal"><span class="ck">任务</span><p>把可穿戴数据变成<b>可执行、可量化预期收益</b>的 12 周行为处方</p></div>
+      <div class="cheat-card reveal"><span class="ck">指标层</span><p>CHA：HR 映射 + 相关矩阵求逆权重 w = R⁻¹·1，可选 VO2max、睡眠规律性、胰岛素抵抗</p></div>
+      <div class="cheat-card reveal"><span class="ck">模拟层</span><p>SensorWM：128 维编码 + 行动条件转移算子 + JEPA/SIGReg + 228 万人周预训练</p></div>
+      <div class="cheat-card reveal"><span class="ck">决策层</span><p>score = ΔCHA / (1+E)，E 按个人历史波动标准化，限定三类可建议行为</p></div>
+      <div class="cheat-card reveal"><span class="ck">表达层</span><p>LLM 教练拿到基线、不变预测与最多三条反事实路径，合成 12 周计划</p></div>
+      <div class="cheat-card reveal"><span class="ck">数据</span><p>WEAR-ME 2,780 · All of Us 22,748 · 纵向 Fitbit 1,464 · 预训练 96,957</p></div>
+      <div class="cheat-card reveal wide"><span class="ck">主要结果</span><p>CHA 与 mod-LE8 |r|=0.512 · C 指数 0.6485→0.6541 · SensorWM R²=0.664 · 教练偏好 71.4% · 安全 99.2%</p></div>
+    </div>
+    <div class="paper-ref reveal">
+      <div class="pr-title">论文出处</div>
+      <p>Lee, S. A., Esmaeilpour, Z., et al. <i>Personalized coaching via coachable health age and counterfactual wearable trajectories.</i> arXiv:2611.08568v1 [q-bio.QM], 2026.</p>
+      <div class="pr-meta">共同一作 Simon A. Lee、Zeinab Esmaeilpour · 共同通讯 A. Ali Heydari、Ahmed A. Metwally（Google Research / UCLA）· 论文 CC BY 4.0 开放获取 · 插图引自原文</div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">CHA<span class="accent">·Coach</span> <span class="foot-sep">/</span> 论文交互式解读</div>
+    <div class="foot-note">本页为科普演示 · 数据来自原论文 · 非医疗建议</div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
